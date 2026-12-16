@@ -2,7 +2,7 @@
 
 T = {
     "EN": {
-        "foot_desc": "Early grade forecasts for students, built for the Intro to ML final at KBTU.", "foot_dataset": "Dataset", "foot_app": "App", "foot_team": "Team 18", "recent": "Recent forecasts", "nav_forecast": "Forecast", "nav_models": "Models", "nav_data": "Data", "nav_how": "How it works",
+        "foot_desc": "Early grade forecasts for students, built for the Intro to ML final at KBTU.", "foot_dataset": "Dataset", "foot_app": "App", "foot_team": "Team 18", "main_title": "Main questions", "main_sub": "These 6 answers matter most for the model.", "more": "More details · 24 questions", "more_hint": "Already filled with the most common answers. Change them only if you know them.", "m_col_model": "Model", "m_col_r2": "R² on test", "m_baseline": "Baseline: predict the average grade for everyone", "m_why": "Why SVR: it is the best on all four numbers, and its CV score is close to the test score, so the result is stable.", "f_source": "Source", "f_file": "File", "f_students": "Students", "f_students_v": "649 → 634 (15 students with grade 0 removed)", "f_inputs": "Inputs", "f_inputs_v": "30 questions → 38 columns after encoding", "f_target": "Target", "f_target_v": "G3, final Portuguese grade, 0–20", "f_split": "Split", "f_split_v": "80 / 20, random_state = 42 → 507 / 127", "f_notused": "Not used", "f_notused_v": "G1, G2 (period grades, too late for an early warning)", "d_says": "What the data says", "d_mean_lbl": "mean 12.2", "good_title": "What it does well", "good_text": "Past failures are the strongest signal, so students with failures get a clearly lower forecast and can be flagged before any exam.", "next_title": "Next step: ", "next_good": "No action needed now. Check again after the first period grades.", "next_mid": "Keep an eye on this student and check again after the first period grades.", "next_bad": "Talk to the student early. A study plan and extra help can still change the result.", "about_sub": "How the model works, what it does well and where it fails.", "gl_title": "How to read the numbers", "gl_rmse": "Average error in grade points, big errors count more. Lower is better.", "gl_mae": "Average error in grade points. Our SVR is wrong by about 1.9 points.", "gl_r2": "How much of the difference between students the model explains. 1 is perfect, 0 is the same as the average.", "gl_cv": "R² on 5 parts of the training data. Close to the test R² means the model is stable.", "recent": "Recent forecasts", "nav_forecast": "Forecast", "nav_models": "Models", "nav_data": "Data", "nav_how": "How it works",
         "badge": "Intro to ML · Team 18 · KBTU",
         "hero_1": "Know who needs help", "hero_2": "before the first exam.",
         "hero_sub": "Answer a few questions about a student. Our model predicts the final Portuguese grade (0–20) at the start of the year, without any exam grades.",
@@ -48,7 +48,7 @@ T = {
         "footer": "Team 18 · Grade Predictors · Intro to Machine Learning, KBTU 2026",
     },
     "RU": {
-        "foot_desc": "Ранний прогноз итоговых оценок студентов. Сделано для финала Intro to ML в КБТУ.", "foot_dataset": "Датасет", "foot_app": "Приложение", "foot_team": "Команда 18", "recent": "Недавние прогнозы", "nav_forecast": "Прогноз", "nav_models": "Модели", "nav_data": "Данные", "nav_how": "Как работает",
+        "foot_desc": "Ранний прогноз итоговых оценок студентов. Сделано для финала Intro to ML в КБТУ.", "foot_dataset": "Датасет", "foot_app": "Приложение", "foot_team": "Команда 18", "main_title": "Главные вопросы", "main_sub": "Эти 6 ответов сильнее всего влияют на модель.", "more": "Больше деталей · 24 вопроса", "more_hint": "Уже заполнены самыми частыми ответами. Меняйте, только если знаете точно.", "m_col_model": "Модель", "m_col_r2": "R² на тесте", "m_baseline": "Базовый уровень: всем предсказываем среднюю оценку", "m_why": "Почему SVR: она лучшая по всем четырём метрикам, а её CV близка к тесту, значит результат стабильный.", "f_source": "Источник", "f_file": "Файл", "f_students": "Студенты", "f_students_v": "649 → 634 (убрали 15 студентов с оценкой 0)", "f_inputs": "Признаки", "f_inputs_v": "30 вопросов → 38 столбцов после кодирования", "f_target": "Цель", "f_target_v": "G3, итоговая оценка по португальскому, 0–20", "f_split": "Разделение", "f_split_v": "80 / 20, random_state = 42 → 507 / 127", "f_notused": "Не используем", "f_notused_v": "G1, G2 (оценки за периоды, слишком поздно для раннего прогноза)", "d_says": "Что говорят данные", "d_mean_lbl": "среднее 12.2", "good_title": "Что модель делает хорошо", "good_text": "Прошлые провалы — самый сильный сигнал, поэтому у студентов с провалами прогноз заметно ниже, и их видно ещё до экзаменов.", "next_title": "Что делать: ", "next_good": "Сейчас ничего не нужно. Проверьте снова после оценок за первый период.", "next_mid": "Присмотрите за студентом и проверьте снова после оценок за первый период.", "next_bad": "Поговорите со студентом заранее. План учёбы и дополнительная помощь ещё могут изменить результат.", "about_sub": "Как работает модель, что она делает хорошо и где ошибается.", "gl_title": "Как читать цифры", "gl_rmse": "Средняя ошибка в баллах, большие ошибки весят сильнее. Чем меньше, тем лучше.", "gl_mae": "Средняя ошибка в баллах. Наша SVR ошибается примерно на 1.9 балла.", "gl_r2": "Какую часть различий между студентами объясняет модель. 1 — идеально, 0 — как просто среднее.", "gl_cv": "R² на 5 частях обучающих данных. Если близко к тестовому R², модель стабильна.", "recent": "Недавние прогнозы", "nav_forecast": "Прогноз", "nav_models": "Модели", "nav_data": "Данные", "nav_how": "Как работает",
         "badge": "Intro to ML · Команда 18 · КБТУ",
         "hero_1": "Узнайте, кому нужна помощь,", "hero_2": "ещё до первого экзамена.",
         "hero_sub": "Ответьте на несколько вопросов о студенте. Модель предскажет итоговую оценку по португальскому (0–20) в начале года, без оценок за экзамены.",
@@ -94,7 +94,7 @@ T = {
         "footer": "Команда 18 · Grade Predictors · Intro to Machine Learning, КБТУ 2026",
     },
     "KZ": {
-        "foot_desc": "Студенттердің қорытынды бағасын ерте болжау. ҚБТУ-дағы Intro to ML финалына жасалған.", "foot_dataset": "Деректер жиыны", "foot_app": "Қосымша", "foot_team": "18-топ", "recent": "Соңғы болжамдар", "nav_forecast": "Болжам", "nav_models": "Модельдер", "nav_data": "Деректер", "nav_how": "Қалай істейді",
+        "foot_desc": "Студенттердің қорытынды бағасын ерте болжау. ҚБТУ-дағы Intro to ML финалына жасалған.", "foot_dataset": "Деректер жиыны", "foot_app": "Қосымша", "foot_team": "18-топ", "main_title": "Негізгі сұрақтар", "main_sub": "Бұл 6 жауап модельге ең көп әсер етеді.", "more": "Толығырақ · 24 сұрақ", "more_hint": "Ең жиі кездесетін жауаптармен толтырылған. Нақты білсеңіз ғана өзгертіңіз.", "m_col_model": "Модель", "m_col_r2": "R², тест", "m_baseline": "Негізгі деңгей: барлығына орташа бағаны болжау", "m_why": "Неге SVR: төрт көрсеткіштің бәрінде үздік, ал CV нәтижесі тестке жақын, яғни нәтиже тұрақты.", "f_source": "Дереккөз", "f_file": "Файл", "f_students": "Студенттер", "f_students_v": "649 → 634 (бағасы 0 болған 15 студент алынды)", "f_inputs": "Белгілер", "f_inputs_v": "30 сұрақ → кодтаудан кейін 38 баған", "f_target": "Мақсат", "f_target_v": "G3, португал тілінен қорытынды баға, 0–20", "f_split": "Бөлу", "f_split_v": "80 / 20, random_state = 42 → 507 / 127", "f_notused": "Қолданылмайды", "f_notused_v": "G1, G2 (аралық бағалар, ерте болжам үшін кеш)", "d_says": "Деректер не айтады", "d_mean_lbl": "орташа 12.2", "good_title": "Модель не жақсы істейді", "good_text": "Бұрынғы құлаулар — ең күшті белгі, сондықтан құлаулары бар студенттердің болжамы айқын төмен және оларды емтиханға дейін байқауға болады.", "next_title": "Не істеу керек: ", "next_good": "Қазір ештеңе керек емес. Бірінші кезең бағаларынан кейін қайта тексеріңіз.", "next_mid": "Студентті назарда ұстап, бірінші кезең бағаларынан кейін қайта тексеріңіз.", "next_bad": "Студентпен ертерек сөйлесіңіз. Оқу жоспары мен қосымша көмек нәтижені әлі өзгерте алады.", "about_sub": "Модель қалай жұмыс істейді, не жақсы істейді және қай жерде қателеседі.", "gl_title": "Сандарды қалай оқу керек", "gl_rmse": "Баллмен орташа қате, үлкен қателер көбірек әсер етеді. Неғұрлым аз болса, соғұрлым жақсы.", "gl_mae": "Баллмен орташа қате. Біздің SVR шамамен 1.9 баллға қателеседі.", "gl_r2": "Модель студенттер арасындағы айырмашылықтың қандай бөлігін түсіндіреді. 1 — мінсіз, 0 — жай орташамен бірдей.", "gl_cv": "Оқыту деректерінің 5 бөлігіндегі R². Тест R²-ге жақын болса, модель тұрақты.", "recent": "Соңғы болжамдар", "nav_forecast": "Болжам", "nav_models": "Модельдер", "nav_data": "Деректер", "nav_how": "Қалай істейді",
         "badge": "Intro to ML · 18-топ · ҚБТУ",
         "hero_1": "Кімге көмек керек екенін", "hero_2": "алғашқы емтиханға дейін біліңіз.",
         "hero_sub": "Студент туралы бірнеше сұраққа жауап беріңіз. Модель жыл басында, емтихан бағаларынсыз, португал тілінен қорытынды бағаны (0–20) болжайды.",
@@ -144,7 +144,7 @@ T = {
 # Question labels
 Q = {
     "EN": {
-        "failures": "Past class failures", "studytime": "Weekly study time", "higher": "Wants to go to university?",
+        "failures": "Past class failures", "studytime": "Study time per week, hours", "higher": "Wants to go to university?",
         "absences": "School absences", "schoolsup": "Extra school support", "paid": "Paid extra classes",
         "school": "School", "activities": "Extra-curricular activities", "nursery": "Attended nursery school",
         "Medu": "Mother's education", "Fedu": "Father's education", "Mjob": "Mother's job", "Fjob": "Father's job",
@@ -152,10 +152,10 @@ Q = {
         "address": "Home address", "internet": "Internet at home", "famrel": "Family relationship (1–5)",
         "age": "Age", "sex": "Sex", "goout": "Going out with friends (1–5)", "freetime": "Free time after school (1–5)",
         "Dalc": "Weekday alcohol (1–5)", "Walc": "Weekend alcohol (1–5)", "romantic": "In a relationship",
-        "health": "Health (1 = very bad, 5 = very good)", "traveltime": "Home to school travel", "reason": "Why this school",
+        "health": "Health (1–5)", "traveltime": "Home to school travel", "reason": "Why this school",
     },
     "RU": {
-        "failures": "Прошлые провалы (failures)", "studytime": "Учёба в неделю", "higher": "Хочет поступить в вуз?",
+        "failures": "Прошлые провалы (failures)", "studytime": "Учёба в неделю, часы", "higher": "Хочет поступить в вуз?",
         "absences": "Пропуски в школе", "schoolsup": "Доп. поддержка от школы", "paid": "Платные доп. занятия",
         "school": "Школа", "activities": "Кружки и секции", "nursery": "Ходил(а) в детский сад",
         "Medu": "Образование мамы", "Fedu": "Образование папы", "Mjob": "Работа мамы", "Fjob": "Работа папы",
@@ -163,10 +163,10 @@ Q = {
         "address": "Где живёт", "internet": "Интернет дома", "famrel": "Отношения в семье (1–5)",
         "age": "Возраст", "sex": "Пол", "goout": "Гуляет с друзьями (1–5)", "freetime": "Свободное время (1–5)",
         "Dalc": "Алкоголь в будни (1–5)", "Walc": "Алкоголь в выходные (1–5)", "romantic": "В отношениях",
-        "health": "Здоровье (1 = очень плохо, 5 = очень хорошо)", "traveltime": "Дорога до школы", "reason": "Почему эта школа",
+        "health": "Здоровье (1–5)", "traveltime": "Дорога до школы", "reason": "Почему эта школа",
     },
     "KZ": {
-        "failures": "Бұрынғы құлаулар (failures)", "studytime": "Аптасына оқу уақыты", "higher": "ЖОО-ға түскісі келе ме?",
+        "failures": "Бұрынғы құлаулар (failures)", "studytime": "Аптасына оқу, сағат", "higher": "ЖОО-ға түскісі келе ме?",
         "absences": "Сабақ қалдырулар", "schoolsup": "Мектептен қосымша қолдау", "paid": "Ақылы қосымша сабақтар",
         "school": "Мектеп", "activities": "Үйірмелер", "nursery": "Балабақшаға барған",
         "Medu": "Анасының білімі", "Fedu": "Әкесінің білімі", "Mjob": "Анасының жұмысы", "Fjob": "Әкесінің жұмысы",
@@ -174,7 +174,7 @@ Q = {
         "address": "Тұратын жері", "internet": "Үйде интернет", "famrel": "Отбасылық қарым-қатынас (1–5)",
         "age": "Жасы", "sex": "Жынысы", "goout": "Достарымен шығу (1–5)", "freetime": "Бос уақыт (1–5)",
         "Dalc": "Жұмыс күндері алкоголь (1–5)", "Walc": "Демалыста алкоголь (1–5)", "romantic": "Қарым-қатынаста",
-        "health": "Денсаулық (1 = өте нашар, 5 = өте жақсы)", "traveltime": "Мектепке дейінгі жол", "reason": "Неге осы мектеп",
+        "health": "Денсаулық (1–5)", "traveltime": "Мектепке дейінгі жол", "reason": "Неге осы мектеп",
     },
 }
 
@@ -204,6 +204,7 @@ for L in ("EN", "RU", "KZ"):
         "edu": dict(enumerate(_edu[L])),
         "job": _job[L],
         "school": {"GP": "Gabriel Pereira", "MS": "Mousinho da Silveira"},
+        "school_short": {"GP": "Gabriel Pereira", "MS": "Mousinho"},
         "sex": {"EN": {"F": "Female", "M": "Male"}, "RU": {"F": "Женский", "M": "Мужской"},
                 "KZ": {"F": "Әйел", "M": "Ер"}}[L],
         "address": {"EN": {"U": "City", "R": "Village"}, "RU": {"U": "Город", "R": "Село"},
@@ -212,6 +213,8 @@ for L in ("EN", "RU", "KZ"):
                     "KZ": {"GT3": "3-тен көп", "LE3": "3 немесе аз"}}[L],
         "Pstatus": {"EN": {"T": "Live together", "A": "Live apart"}, "RU": {"T": "Живут вместе", "A": "Живут отдельно"},
                     "KZ": {"T": "Бірге тұрады", "A": "Бөлек тұрады"}}[L],
+        "pst_short": {"EN": {"T": "Together", "A": "Apart"}, "RU": {"T": "Вместе", "A": "Отдельно"},
+                      "KZ": {"T": "Бірге", "A": "Бөлек"}}[L],
         "guardian": {"EN": {"mother": "Mother", "father": "Father", "other": "Other"},
                      "RU": {"mother": "Мама", "father": "Папа", "other": "Другой"},
                      "KZ": {"mother": "Анасы", "father": "Әкесі", "other": "Басқа"}}[L],

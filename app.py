@@ -13,7 +13,7 @@ from features import prepare
 from texts import O, Q, T
 
 st.set_page_config(page_title="Kómek · Grade Forecast", page_icon="🦉", layout="wide",
-                   initial_sidebar_state="collapsed")
+                   initial_sidebar_state="expanded")
 HERE = Path(__file__).parent
 
 
@@ -185,191 +185,271 @@ def owl(mood="idle", size=170):
 </svg>"""
 
 
-# ---------------------------------------------------------------- top bar
-with st.container(key="topbar"):
-    c0, c1, c2, c3 = st.columns([2.2, 5, 1.7, 1.1], vertical_alignment="center", gap="small")
-    with c0:
-        html(f"""<div class="brand" id="top">{owl('idle', 30)}<b>Kómek</b></div>""")
-    with c1:
-        html(f"""<div class="links"><a href="#forecast" target="_self">{t['nav_forecast']}</a>
-<a href="#models" target="_self">{t['nav_models']}</a><a href="#data" target="_self">{t['nav_data']}</a>
-<a href="#how" target="_self">{t['nav_how']}</a></div>""")
-    with c2:
-        st.segmented_control("Language", LANGS, key="lang_w", on_change=on_lang, label_visibility="collapsed")
-    with c3:
-        st.segmented_control("Theme", ["light", "dark"], key="theme_w", on_change=on_theme,
-                             label_visibility="collapsed",
-                             format_func=lambda v: ":material/light_mode:" if v == "light" else ":material/dark_mode:")
+# ---------------------------------------------------------------- app shell: sidebar + one screen at a time
+PAGES = ["forecast", "models", "data", "how"]
+PAGE_ICON = {"forecast": ":material/school:", "models": ":material/leaderboard:",
+             "data": ":material/database:", "how": ":material/info:"}
+ss.setdefault("page", "forecast")
+ss.setdefault("lang_m", ss.lang)
+ss.setdefault("theme_m", ss.theme)
 
-# ---------------------------------------------------------------- hero (two columns: text + real preview)
-html(f"""<div class="hero2"><div class="htext"><span class="badge"><i></i><b>{t['badge']}</b></span>
-<h1>{t['hero_1']} <em>{t['hero_2']}</em></h1>
-<p class="sub">{t['hero_sub']}</p>
-<div class="btns"><a class="btn1" href="#forecast" target="_self">{t['btn_forecast']} →</a><a class="btn2" href="#models" target="_self">{t['btn_models']}</a></div>
-<div class="chips"><div class="chip"><b>634</b><span>{t['chip_students']}</span></div>
-<div class="chip"><b>SVR</b><span>{t['chip_model']}</span></div>
-<div class="chip"><b>±1.9</b><span>{t['chip_error']}</span></div></div></div>
-<div class="win hcard"><div class="wbar"><i></i><i></i><i></i><b>Kómek</b><span>{t['recent']}</span><code>SVR, C = 1</code></div>
-<div class="wmain"><div class="wbubble">{t['owl_good']}</div>{owl('good', 150)}
-<div class="wnum"><span>14.4</span><em>/ 20</em><small>{t['res_label']}</small></div></div>
-<div class="side"><div class="rec on"><i style="background:var(--good)"></i><span>{t['ex_strong']}</span><b style="color:var(--good)">14.4</b></div>
-<div class="rec"><i style="background:var(--mid)"></i><span>{t['ex_avg']}</span><b>13.6</b></div>
-<div class="rec"><i style="background:var(--bad)"></i><span>{t['ex_risk']}</span><b style="color:var(--bad)">8.3</b></div></div></div></div>""")
 
-# ---------------------------------------------------------------- forecast
-html(f"""<div class="sec" id="forecast"><div class="h2">{t['f_title']} <span>{t['f_title_2']}</span></div></div>""")
+def go(p):
+    ss.page = p
 
-left, right = st.columns([1.15, 1], gap="large")
-with left:
-    st.caption(t["examples"])
-    with st.container(key="presets"):
-        b1, b2, b3, b4 = st.columns(4)
-    b1.button(t["ex_strong"], on_click=apply_preset, args=("ex_strong",), width="stretch")
-    b2.button(t["ex_avg"], on_click=apply_preset, args=("ex_avg",), width="stretch")
-    b3.button(t["ex_risk"], on_click=apply_preset, args=("ex_risk",), width="stretch")
-    b4.button(t["ex_reset"], on_click=apply_preset, args=("ex_avg",), width="stretch")
 
-    yn = lambda v: o["yesno"][v]
-    # A form: nothing reloads while you change answers, only when you press Predict.
-    with st.form("student"):
-        tab1, tab2, tab3 = st.tabs([t["tab_study"], t["tab_family"], t["tab_life"]])
-        with tab1:
-            st.segmented_control(q["failures"], [0, 1, 2, 3], key=wk("failures"),
-                                 format_func=lambda v: o["failures"][v])
-            st.segmented_control(q["studytime"], [1, 2, 3, 4], key=wk("studytime"),
-                                 format_func=lambda v: o["studytime"][v])
-            a, b = st.columns(2)
-            a.radio(q["higher"], ["yes", "no"], key=wk("higher"), format_func=yn, horizontal=True)
-            b.number_input(q["absences"], 0, 93, key=wk("absences"))
-            a.radio(q["schoolsup"], ["no", "yes"], key=wk("schoolsup"), format_func=yn, horizontal=True)
-            b.radio(q["paid"], ["no", "yes"], key=wk("paid"), format_func=yn, horizontal=True)
-            a.selectbox(q["school"], ["GP", "MS"], key=wk("school"), format_func=lambda v: o["school"][v])
-            b.radio(q["activities"], ["no", "yes"], key=wk("activities"), format_func=yn, horizontal=True)
-        with tab2:
-            a, b = st.columns(2)
-            a.selectbox(q["Medu"], [0, 1, 2, 3, 4], key=wk("Medu"), format_func=lambda v: o["edu"][v])
-            b.selectbox(q["Fedu"], [0, 1, 2, 3, 4], key=wk("Fedu"), format_func=lambda v: o["edu"][v])
-            jobs = ["teacher", "health", "services", "at_home", "other"]
-            a.selectbox(q["Mjob"], jobs, key=wk("Mjob"), format_func=lambda v: o["job"][v])
-            b.selectbox(q["Fjob"], jobs, key=wk("Fjob"), format_func=lambda v: o["job"][v])
-            a.radio(q["famsize"], ["GT3", "LE3"], key=wk("famsize"), format_func=lambda v: o["famsize"][v], horizontal=True)
-            b.radio(q["Pstatus"], ["T", "A"], key=wk("Pstatus"), format_func=lambda v: o["Pstatus"][v], horizontal=True)
-            a.radio(q["address"], ["U", "R"], key=wk("address"), format_func=lambda v: o["address"][v], horizontal=True)
-            b.selectbox(q["guardian"], ["mother", "father", "other"], key=wk("guardian"),
-                        format_func=lambda v: o["guardian"][v])
-            a.radio(q["famsup"], ["yes", "no"], key=wk("famsup"), format_func=yn, horizontal=True)
-            b.radio(q["internet"], ["yes", "no"], key=wk("internet"), format_func=yn, horizontal=True)
-            a.radio(q["nursery"], ["yes", "no"], key=wk("nursery"), format_func=yn, horizontal=True)
-            b.select_slider(q["famrel"], [1, 2, 3, 4, 5], key=wk("famrel"))
-        with tab3:
-            a, b = st.columns(2)
-            a.slider(q["age"], 15, 22, key=wk("age"))
-            b.radio(q["sex"], ["F", "M"], key=wk("sex"), format_func=lambda v: o["sex"][v], horizontal=True)
-            a.select_slider(q["goout"], [1, 2, 3, 4, 5], key=wk("goout"))
-            b.select_slider(q["freetime"], [1, 2, 3, 4, 5], key=wk("freetime"))
-            a.select_slider(q["Dalc"], [1, 2, 3, 4, 5], key=wk("Dalc"))
-            b.select_slider(q["Walc"], [1, 2, 3, 4, 5], key=wk("Walc"))
-            a.select_slider(q["health"], [1, 2, 3, 4, 5], key=wk("health"))
-            b.radio(q["romantic"], ["no", "yes"], key=wk("romantic"), format_func=yn, horizontal=True)
-            a.selectbox(q["traveltime"], [1, 2, 3, 4], key=wk("traveltime"),
-                        format_func=lambda v: o["traveltime"][v])
-            b.selectbox(q["reason"], ["course", "home", "reputation", "other"], key=wk("reason"),
-                        format_func=lambda v: o["reason"][v])
-        if st.form_submit_button(t["predict"] + " →", type="primary", width="stretch"):
-            raw = answers()
-            for k, v in raw.items():
-                ss["in_" + k] = v
-            ss.result = {"raw": raw, "grade": predict(raw)}
+def on_lang_m():
+    if ss.lang_m is None:
+        ss.lang_m = ss.lang
+        return
+    ss.lang_w = ss.lang_m
+    on_lang()
 
-with right:
-    res = ss.get("result")
-    if res is None:
-        html(f"""<div class="result"><div class="top"><div class="bubble">{t['owl_idle']}</div>{owl('idle', 140)}
-<div class="big"><div class="num" style="color:var(--border)">–</div><div class="lbl">{t['res_empty']}</div></div></div>
-<div class="body"><div class="scale"><div class="pass"><span>{t['pass_line']}</span></div></div>
-<div class="ticks"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span></div></div></div>""")
-    else:
-        g = res["grade"]
-        mood, color, soft, status = (("good", "--good", "--good-soft", t["st_good"]) if g >= 12 else
-                                     ("mid", "--mid", "--mid-soft", t["st_mid"]) if g >= 10 else
-                                     ("bad", "--bad", "--bad-soft", t["st_bad"]))
-        lo, hi = max(0, g - 1.9), min(20, g + 1.9)
-        html(f"""<div class="result"><div class="top"><div class="bubble">{t['owl_' + mood]}</div>{owl(mood, 140)}
-<div class="big"><span class="num" style="color:var({color})">{g:.1f}</span><span class="of"> / 20</span>
-<div class="lbl">{t['res_label']} · SVR</div></div></div>
-<div class="body"><span class="status" style="background:var({soft});color:var({color})">{status}</span>
-<div class="scale"><div class="pass"><span>{t['pass_line']}</span></div>
-<div class="dot" style="left:{g / 20 * 100:.1f}%;background:var({color})"></div></div>
-<div class="ticks"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span></div>
-<div class="range">{t['res_range'].format(a=f'{lo:.1f}', b=f'{hi:.1f}')}</div></div></div>""")
 
-        # what-if: change one answer and predict again
-        raw = res["raw"]
-        tries = []
-        if raw["failures"] > 0:
-            tries.append(("wi_failures", {"failures": 0}))
-        if raw["higher"] == "no":
-            tries.append(("wi_higher", {"higher": "yes"}))
-        if raw["studytime"] < 4:
-            tries.append(("wi_study", {"studytime": raw["studytime"] + 1}))
-        if raw["absences"] > 0:
-            tries.append(("wi_abs", {"absences": 0}))
-        if raw["goout"] >= 4:
-            tries.append(("wi_goout", {"goout": 2}))
-        gains = sorted(((predict({**raw, **ch}) - g, key) for key, ch in tries), reverse=True)
-        gains = [(d, k) for d, k in gains if d >= 0.1][:3]
-        rows = "".join(f'<div class="row"><span>{t[k]}</span><b>+{d:.1f}</b></div>' for d, k in gains)
-        html(f"""<div class="wi"><h4>{icon('bulb', 18)}{t['whatif']}</h4>{rows or '<span style="color:var(--muted)">' + t['whatif_none'] + '</span>'}
+def on_theme_m():
+    if ss.theme_m is None:
+        ss.theme_m = ss.theme
+        return
+    ss.theme_w = ss.theme_m
+    on_theme()
+
+
+# keep the phone switches in step with the sidebar ones
+if ss.lang_m != ss.lang:
+    ss.lang_m = ss.lang
+if ss.theme_m != ss.theme:
+    ss.theme_m = ss.theme
+
+# highlight the open screen in both menus
+html(f"""<style>[data-testid="stSidebar"] .st-key-nav_{ss.page} .stButton button, [data-testid="stSidebar"] .st-key-nav_{ss.page} button, .st-key-mnav .st-key-mnav_{ss.page} button {{ background: var(--accent-soft) !important; border-color: transparent !important; }}
+[data-testid="stSidebar"] .st-key-nav_{ss.page} button p, [data-testid="stSidebar"] .st-key-nav_{ss.page} button span, .st-key-mnav .st-key-mnav_{ss.page} button p, .st-key-mnav .st-key-mnav_{ss.page} button span {{ color: var(--accent) !important; font-weight: 700 !important; }}</style>""")
+
+with st.sidebar:
+    html(f"""<div class="sb-brand">{owl('idle', 40)}<div><b>Kómek</b><small>grade forecast</small></div></div>
+<div class="sb-badge">{t['badge']}</div>""")
+    for p in PAGES:
+        st.button(t["nav_" + p], key=f"nav_{p}", on_click=go, args=(p,), icon=PAGE_ICON[p], width="stretch")
+    html('<div class="sb-gap"></div>')
+    st.segmented_control("Language", LANGS, key="lang_w", on_change=on_lang, label_visibility="collapsed")
+    st.segmented_control("Theme", ["light", "dark"], key="theme_w", on_change=on_theme, label_visibility="collapsed",
+                         format_func=lambda v: ":material/light_mode:" if v == "light" else ":material/dark_mode:")
+    html(f"""<div class="sb-team"><span>{t['foot_team']}</span><b>Ayan Zeinetula</b><b>Huseinjon Norzoda</b><b>Nizhat Yussupzhanov</b>
+<small>Intro to ML · KBTU 2026</small></div>""")
+
+# phone: small top bar (the sidebar is hidden on phones)
+with st.container(key="mtop"):
+    m0, m1, m2 = st.columns([2, 2.2, 1.2], vertical_alignment="center")
+    m0.markdown(f'<div class="sb-brand small">{owl("idle", 28)}<b>Kómek</b></div>', unsafe_allow_html=True)
+    m1.segmented_control("Language ", LANGS, key="lang_m", on_change=on_lang_m, label_visibility="collapsed")
+    m2.segmented_control("Theme ", ["light", "dark"], key="theme_m", on_change=on_theme_m, label_visibility="collapsed",
+                         format_func=lambda v: ":material/light_mode:" if v == "light" else ":material/dark_mode:")
+
+# phone: bottom tab bar
+with st.container(key="mnav"):
+    cols = st.columns(4)
+    for c, p in zip(cols, PAGES):
+        c.button(t["nav_" + p], key=f"mnav_{p}", on_click=go, args=(p,), icon=PAGE_ICON[p], width="stretch")
+
+SUBS = {"forecast": t["hero_sub"], "models": t["m_sub"], "data": t["d_title_2"], "how": t["about_sub"]}
+TITLES = {"forecast": f"{t['hero_1']} <em>{t['hero_2']}</em>", "models": f"{t['m_title']} <em>{t['m_title_2']}</em>",
+          "data": t["nav_data"], "how": t["nav_how"]}
+html(f"""<div class="phead"><div class="crumb">Kómek <i>/</i> {t['nav_' + ss.page]}</div>
+<div class="phrow"><div><h1>{TITLES[ss.page]}</h1><p>{SUBS[ss.page]}</p></div>
+<div class="kpis"><div class="kpi"><b>634</b><span>{t['chip_students']}</span></div>
+<div class="kpi"><b>SVR</b><span>{t['chip_model']}</span></div>
+<div class="kpi"><b>±1.9</b><span>{t['chip_error']}</span></div></div></div></div>""")
+
+
+def gauge(g=None, color="--border"):
+    """Half-circle dial 0–20 with coloured zones and an animated needle."""
+    import math
+    cx, cy, r = 130, 130, 104
+
+    def pt(v, rad):
+        a = math.pi * (1 - v / 20)
+        return cx + rad * math.cos(a), cy - rad * math.sin(a)
+
+    def arc(v0, v1, var):
+        x0, y0 = pt(v0, r); x1, y1 = pt(v1, r)
+        return (f'<path d="M{x0:.1f} {y0:.1f} A{r} {r} 0 0 1 {x1:.1f} {y1:.1f}" stroke="var({var})" '
+                f'stroke-width="20" fill="none"/>')
+    ticks = "".join(f'<text x="{pt(v, r + 22)[0]:.0f}" y="{pt(v, r + 22)[1] + 4:.0f}" text-anchor="middle">{v}</text>'
+                    for v in (0, 5, 10, 15, 20))
+    needle = ""
+    if g is not None:
+        deg = (g - 10) / 20 * 180
+        needle = (f'<g class="needle" style="transform:rotate({deg:.1f}deg)">'
+                  f'<line x1="{cx}" y1="{cy}" x2="{cx}" y2="{cy - r + 18}" stroke="var({color})" stroke-width="5" stroke-linecap="round"/></g>'
+                  f'<circle cx="{cx}" cy="{cy}" r="9" fill="var({color})"/>')
+    return (f'<svg class="gauge" viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg">'
+            f'{arc(0, 9.9, "--bad-soft")}{arc(10.1, 11.9, "--mid-soft")}{arc(12.1, 20, "--good-soft")}{ticks}{needle}</svg>')
+
+
+# ================================================================ screen: forecast
+if ss.page == "forecast":
+    left, right = st.columns([1.75, 1], gap="medium")
+    with left:
+        yn = lambda v: o["yesno"][v]
+        # A form: nothing reloads while you change answers, only when you press Predict.
+        with st.form("student"):
+            html(f"""<div class="fhead"><b>{t['main_title']}</b><span>{t['main_sub']}</span></div>""")
+
+            def row(n, key, draw):
+                """One question as a row: number + question on the left, answer on the right."""
+                with st.container(key=f"row_{key}"):
+                    st.markdown(f'<div class="qlab"><span class="qn">{n}</span>{q[key]}</div>', unsafe_allow_html=True)
+                    draw()
+
+            # pairs row by row, so on a phone the order stays 1, 2, 3, 4, 5, 6
+            g1, g2 = st.columns(2, gap="small")
+            with g1:
+                row(1, "failures", lambda: st.segmented_control(q["failures"], [0, 1, 2, 3], key=wk("failures"),
+                                                                format_func=lambda v: o["failures"][v], label_visibility="collapsed"))
+            with g2:
+                row(2, "higher", lambda: st.segmented_control(q["higher"], ["yes", "no"], key=wk("higher"),
+                                                              format_func=yn, label_visibility="collapsed"))
+            g1, g2 = st.columns(2, gap="small")
+            with g1:
+                row(3, "studytime", lambda: st.segmented_control(q["studytime"], [1, 2, 3, 4], key=wk("studytime"),
+                                                                 format_func=lambda v: {1: "< 2", 2: "2–5", 3: "5–10", 4: "> 10"}[v],
+                                                                 label_visibility="collapsed"))
+            with g2:
+                row(4, "school", lambda: st.segmented_control(q["school"], ["GP", "MS"], key=wk("school"),
+                                                              format_func=lambda v: o["school_short"][v], label_visibility="collapsed"))
+            g1, g2 = st.columns(2, gap="small")
+            with g1:
+                row(5, "absences", lambda: st.number_input(q["absences"], 0, 93, key=wk("absences"), label_visibility="collapsed"))
+            with g2:
+                row(6, "Medu", lambda: st.selectbox(q["Medu"], [0, 1, 2, 3, 4], key=wk("Medu"),
+                                                    format_func=lambda v: o["edu"][v], label_visibility="collapsed"))
+
+            with st.expander(t["more"]):
+                st.caption(t["more_hint"])
+                jobs = ["teacher", "health", "services", "at_home", "other"]
+                c = st.columns(3)          # lists
+                c[0].selectbox(q["Fedu"], [0, 1, 2, 3, 4], key=wk("Fedu"), format_func=lambda v: o["edu"][v])
+                c[1].selectbox(q["Mjob"], jobs, key=wk("Mjob"), format_func=lambda v: o["job"][v])
+                c[2].selectbox(q["Fjob"], jobs, key=wk("Fjob"), format_func=lambda v: o["job"][v])
+                c[0].selectbox(q["guardian"], ["mother", "father", "other"], key=wk("guardian"),
+                               format_func=lambda v: o["guardian"][v])
+                c[1].selectbox(q["traveltime"], [1, 2, 3, 4], key=wk("traveltime"),
+                               format_func=lambda v: o["traveltime"][v])
+                c[2].selectbox(q["reason"], ["course", "home", "reputation", "other"], key=wk("reason"),
+                               format_func=lambda v: o["reason"][v])
+                c = st.columns(3)          # scales
+                c[0].slider(q["age"], 15, 22, key=wk("age"))
+                c[1].select_slider(q["famrel"], [1, 2, 3, 4, 5], key=wk("famrel"))
+                c[2].select_slider(q["health"], [1, 2, 3, 4, 5], key=wk("health"))
+                c[0].select_slider(q["goout"], [1, 2, 3, 4, 5], key=wk("goout"))
+                c[1].select_slider(q["freetime"], [1, 2, 3, 4, 5], key=wk("freetime"))
+                c[2].select_slider(q["Dalc"], [1, 2, 3, 4, 5], key=wk("Dalc"))
+                c[0].select_slider(q["Walc"], [1, 2, 3, 4, 5], key=wk("Walc"))
+                c = st.columns(3)          # yes / no and two-way answers: compact switches
+                seg = lambda col, k, opts, fmt: col.segmented_control(q[k], opts, key=wk(k), format_func=fmt)
+                seg(c[0], "sex", ["F", "M"], lambda v: o["sex"][v])
+                seg(c[1], "address", ["U", "R"], lambda v: o["address"][v])
+                seg(c[2], "famsize", ["GT3", "LE3"], lambda v: {"GT3": "> 3", "LE3": "≤ 3"}[v])
+                seg(c[0], "Pstatus", ["T", "A"], lambda v: o["pst_short"][v])
+                seg(c[1], "schoolsup", ["no", "yes"], yn)
+                seg(c[2], "famsup", ["yes", "no"], yn)
+                seg(c[0], "paid", ["no", "yes"], yn)
+                seg(c[1], "activities", ["no", "yes"], yn)
+                seg(c[2], "internet", ["yes", "no"], yn)
+                seg(c[0], "nursery", ["yes", "no"], yn)
+                seg(c[1], "romantic", ["no", "yes"], yn)
+            if st.form_submit_button(t["predict"] + " →", type="primary", width="stretch"):
+                raw = answers()
+                for k, v in raw.items():
+                    ss["in_" + k] = v
+                ss.result = {"raw": raw, "grade": predict(raw)}
+    with right:
+        res = ss.get("result")
+        if res is None:
+            html(f"""<div class="result r2"><div class="glabel">{t['res_label']}</div>{gauge()}
+<div class="gnum"><span style="color:var(--muted)">–</span><em>/ 20</em></div><p class="gempty">{t['res_empty']}</p></div>""")
+        else:
+            g = res["grade"]
+            mood, color, soft, status = (("good", "--good", "--good-soft", t["st_good"]) if g >= 12 else
+                                         ("mid", "--mid", "--mid-soft", t["st_mid"]) if g >= 10 else
+                                         ("bad", "--bad", "--bad-soft", t["st_bad"]))
+            lo, hi = max(0, g - 1.9), min(20, g + 1.9)
+            html(f"""<div class="result r2"><div class="glabel">{t['res_label']} · SVR</div>{gauge(g, color)}
+<div class="gnum"><span style="color:var({color})">{g:.1f}</span><em>/ 20</em></div>
+<div class="gstat"><span class="status" style="background:var({soft});color:var({color})">{status}</span></div>
+<div class="range">{t['res_range'].format(a=f'{lo:.1f}', b=f'{hi:.1f}')}</div>
+<div class="next" style="border-color:var({color})"><b>{t['next_title']}</b>{t['next_' + mood]}</div></div>""")
+            raw = res["raw"]
+            tries = []
+            if raw["failures"] > 0:
+                tries.append(("wi_failures", {"failures": 0}))
+            if raw["higher"] == "no":
+                tries.append(("wi_higher", {"higher": "yes"}))
+            if raw["studytime"] < 4:
+                tries.append(("wi_study", {"studytime": raw["studytime"] + 1}))
+            if raw["absences"] > 0:
+                tries.append(("wi_abs", {"absences": 0}))
+            if raw["goout"] >= 4:
+                tries.append(("wi_goout", {"goout": 2}))
+            gains = sorted(((predict({**raw, **ch}) - g, key) for key, ch in tries), reverse=True)
+            gains = [(d, k) for d, k in gains if d >= 0.1][:3]
+            rows = "".join(f'<div class="row"><span>{t[k]}</span><b>+{d:.1f}</b></div>' for d, k in gains)
+            html(f"""<div class="wi"><h4>{icon('bulb', 18)}{t['whatif']}</h4>{rows or '<span style="color:var(--muted)">' + t['whatif_none'] + '</span>'}
 <small>{t['wi_note']}</small></div>""")
 
-# ---------------------------------------------------------------- models
-MODELS = [  # name, icon, text key, RMSE, MAE, R2 test, CV R2 (from 18_Week4_FinalNotebook)
-    ("Linear Regression", "line", "m_lr", 2.447, 1.959, 0.269, 0.287),
-    ("KNN (k = 11)", "knn", "m_knn", 2.450, 1.972, 0.268, 0.244),
-    ("Decision Tree (depth 3)", "tree", "m_tree", 2.573, 2.093, 0.192, 0.259),
-    ("SVR (rbf, C = 1)", "svr", "m_svr", 2.389, 1.911, 0.304, 0.302),
-]
-cards = ""
-for name, ic, key, rmse, mae, r2, cv in MODELS:
-    best = name.startswith("SVR")
-    cards += f"""<div class="card {'best' if best else ''}">{f'<span class="tag">{t["m_best"]}</span>' if best else ''}
-<div class="ico">{icon(ic, 22)}</div><h3>{name}</h3><p>{t[key]}</p>
-<div class="m"><span>RMSE</span><b>{rmse:.3f}</b></div><div class="m"><span>MAE</span><b>{mae:.3f}</b></div>
-<div class="m"><span>R², test</span><b>{r2:.3f}</b></div><div class="bar"><i style="width:{r2 / 0.35 * 100:.0f}%"></i></div>
-<div class="m"><span>{t['m_cv']}</span><b>{cv:.3f}</b></div><div class="bar"><i style="width:{cv / 0.35 * 100:.0f}%;opacity:.55"></i></div></div>"""
-html(f"""<div class="sec" id="models"><div class="h2">{t['m_title']} <span>{t['m_title_2']}</span></div>
-<p class="lead">{t['m_sub']}</p><div class="cards">{cards}</div></div>""")
+# ================================================================ screen: models
+elif ss.page == "models":
+    # ---------------------------------------------------------------- models: a ranked table
+    MODELS = [  # name, icon, text key, RMSE, MAE, R2 test, CV mean, CV std (from 18_Week4_FinalNotebook)
+        ("SVR (rbf, C = 1)", "svr", "m_svr", 2.389, 1.911, 0.304, 0.302, 0.062),
+        ("Linear Regression", "line", "m_lr", 2.447, 1.959, 0.269, 0.287, 0.053),
+        ("KNN (k = 11)", "knn", "m_knn", 2.450, 1.972, 0.268, 0.244, 0.055),
+        ("Decision Tree (depth 3)", "tree", "m_tree", 2.573, 2.093, 0.192, 0.259, 0.028),
+    ]
+    rows = ""
+    for i, (name, ic, key, rmse, mae, r2, cv, sd) in enumerate(MODELS, 1):
+        best = i == 1
+        rows += f"""<div class="lb-row {'best' if best else ''}"><div class="lb-rank">{i}</div>
+    <div class="lb-name"><div class="ico">{icon(ic, 20)}</div><div><b>{name}</b>{f'<span class="tag">{t["m_best"]}</span>' if best else ''}<small>{t[key]}</small></div></div>
+    <div class="lb-r2"><div class="bar"><i style="width:{r2 / 0.35 * 100:.0f}%"></i></div><b>{r2:.3f}</b></div>
+    <div class="lb-num" data-l="CV R²">{cv:.3f}<small> ± {sd:.3f}</small></div><div class="lb-num" data-l="RMSE">{rmse:.3f}</div><div class="lb-num" data-l="MAE">{mae:.3f}</div></div>"""
+    rows += f"""<div class="lb-row base"><div class="lb-rank">–</div><div class="lb-name"><div><b>{t['m_baseline']}</b></div></div>
+    <div class="lb-r2"><div class="bar"><i style="width:0%"></i></div><b>≈ 0</b></div><div class="lb-num" data-l="CV R²">–</div><div class="lb-num" data-l="RMSE">2.860</div><div class="lb-num" data-l="MAE">–</div></div>"""
+    html(f"""<div>
+    <div class="lb"><div class="lb-head"><div></div><div>{t['m_col_model']}</div><div>{t['m_col_r2']}</div><div>{t['m_cv']}</div><div>RMSE ↓</div><div>MAE ↓</div></div>{rows}</div>
+    <div class="why">{icon('svr', 18)}<span>{t['m_why']}</span></div></div>""")
+    gl = "".join(f'<div class="gl"><b>{n}</b><span>{t[k]}</span></div>'
+                 for n, k in (("RMSE", "gl_rmse"), ("MAE", "gl_mae"), ("R²", "gl_r2"), ("CV R²", "gl_cv")))
+    html(f'<div class="gl-title">{t["gl_title"]}</div><div class="glgrid">{gl}</div>')
 
-# ---------------------------------------------------------------- data
-HIST = {1: 1, 5: 1, 6: 3, 7: 10, 8: 35, 9: 35, 10: 97, 11: 104, 12: 72, 13: 82, 14: 63,
-        15: 49, 16: 36, 17: 29, 18: 15, 19: 2}  # final grades after cleaning
-bars = "".join(f'<div class="{"low" if g < 10 else ""}" style="height:{HIST.get(g, 0) / 104 * 100:.0f}%" '
-               f'title="{g}: {HIST.get(g, 0)}"></div>' for g in range(1, 21))
-GROUPS = [("g_fail0", 12.6, "g_fail1", 9.4), ("g_high1", 12.5, "g_high0", 9.5), ("g_study4", 13.2, "g_study1", 11.3)]
-groups = ""
-for k1, v1, k2, v2 in GROUPS:
-    for k, v, op in ((k1, v1, 1), (k2, v2, .45)):
-        groups += (f'<div class="grp"><div class="lab"><span>{t[k]}</span><b>{v}</b></div>'
-                   f'<div class="bar"><i style="width:{v / 20 * 100:.0f}%;opacity:{op}"></i></div></div>')
-html(f"""<div class="sec" id="data"><div class="h2">{t['d_title']} <span>{t['d_title_2']}</span></div>
-<p class="lead">UCI Student Performance · student-por.csv</p>
-<div class="tiles"><div class="tile"><b>634</b><span>{t['d_students']}</span></div>
-<div class="tile"><b>30</b><span>{t['d_inputs']}</span></div>
-<div class="tile"><b>12.2</b><span>{t['d_mean']}</span></div>
-<div class="tile"><b>80/20</b><span>{t['d_split']}</span></div></div>
-<div class="two"><div class="panel"><h4>{t['d_hist']}</h4><div class="hist">{bars}</div>
-<div class="hx"><span>1</span><span>5</span><span>10</span><span>15</span><span>20</span></div></div>
-<div class="panel"><h4>{t['d_groups']}</h4>{groups}</div></div>
-<p class="note">{t['d_note']}</p></div>""")
+# ================================================================ screen: data
+elif ss.page == "data":
+    # ---------------------------------------------------------------- data: fact sheet + chart + what the data says
+    HIST = {1: 1, 5: 1, 6: 3, 7: 10, 8: 35, 9: 35, 10: 97, 11: 104, 12: 72, 13: 82, 14: 63,
+            15: 49, 16: 36, 17: 29, 18: 15, 19: 2}  # final grades after cleaning
+    bars = "".join(f'<div class="{"low" if g < 10 else ""}" style="height:{HIST.get(g, 0) / 104 * 100:.0f}%" '
+                   f'title="{g}: {HIST.get(g, 0)}"></div>' for g in range(1, 21))
+    facts = "".join(f'<div class="fact"><span>{t[k]}</span><b>{v}</b></div>' for k, v in [
+        ("f_source", "UCI Student Performance"), ("f_file", "student-por.csv"), ("f_students", t["f_students_v"]),
+        ("f_inputs", t["f_inputs_v"]), ("f_target", t["f_target_v"]), ("f_split", t["f_split_v"]),
+        ("f_notused", t["f_notused_v"])])
+    says = ""
+    for k1, v1, k2, v2 in [("g_fail0", 12.6, "g_fail1", 9.4), ("g_high1", 12.5, "g_high0", 9.5),
+                           ("g_study4", 13.2, "g_study1", 11.3)]:
+        says += f"""<div class="say"><div class="pair"><span>{t[k1]}</span><b class="hi">{v1}</b></div>
+    <div class="pair"><span>{t[k2]}</span><b>{v2}</b></div><div class="delta">−{v1 - v2:.1f}</div></div>"""
+    html(f"""<div><div class="dgrid"><div class="panel facts">{facts}</div>
+    <div class="panel"><h4>{t['d_hist']}</h4><div class="histwrap"><div class="hist">{bars}</div>
+    <div class="vline pass" style="left:{9 / 20 * 100:.1f}%"><span>{t['pass_line']}</span></div>
+    <div class="vline mean" style="left:{(12.2 - 0.5) / 20 * 100:.1f}%"><span>{t['d_mean_lbl']}</span></div></div>
+    <div class="hx2">{"".join(f'<span>{g if g in (1, 5, 10, 15, 20) else ""}</span>' for g in range(1, 21))}</div></div></div>
+    <div class="panel says"><h4>{t['d_says']}</h4><div class="saygrid">{says}</div></div></div>""")
 
-# ---------------------------------------------------------------- how it works + footer
-steps = "".join(f'<div class="step"><div class="n">{i}</div><b>{t[f"h{i}"]}</b><span>{t[f"h{i}d"]}</span></div>'
-                for i in range(1, 6))
-html(f"""<div class="sec" id="how"><div class="h2">{t['h_title']} <span>{t['h_title_2']}</span></div>
-<p class="lead"></p><div class="steps">{steps}</div>
-<div class="lim">{icon('alert', 20)}<div><b>{t['lim_title']}.</b> {t['lim']}</div></div></div>
-<div class="ft"><div><div class="brand">{owl('idle', 34)}<b>Kómek</b></div><p>{t['foot_desc']}</p></div>
-<div><h5>{t['foot_app']}</h5><a href="#forecast" target="_self">{t['nav_forecast']}</a><a href="#models" target="_self">{t['nav_models']}</a></div>
-<div><h5>{t['nav_data']}</h5><a href="#data" target="_self">{t['foot_dataset']}</a><a href="#how" target="_self">{t['nav_how']}</a></div>
-<div><h5>{t['foot_team']}</h5><span class="nm">Ayan Zeinetula</span><span class="nm">Huseinjon Norzoda</span><span class="nm">Nizhat Yussupzhanov</span></div></div>
-<div class="copy">{t['footer']}</div>""")
+# ================================================================ screen: how it works
+else:
+    steps = "".join(f'<div class="tl"><div class="tl-dot">{i}</div><div><b>{t[f"h{i}"]}</b><span>{t[f"h{i}d"]}</span></div></div>'
+                    for i in range(1, 6))
+    html(f"""<div class="howgrid"><div class="panel timeline">{steps}</div>
+<div class="howside"><div class="good">{icon('bulb', 20)}<div><b>{t['good_title']}.</b> {t['good_text']}</div></div>
+<div class="lim">{icon('alert', 20)}<div><b>{t['lim_title']}.</b> {t['lim']}</div></div>
+<div class="panel teamcard"><div class="fh">{t['foot_team']}</div><b>Ayan Zeinetula</b><span>EDA</span>
+<b>Huseinjon Norzoda</b><span>Modelling</span><b>Nizhat Yussupzhanov</b><span>Report & presentation</span></div></div></div>""")
